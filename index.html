@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlueGreen CAP - Platform Lingkungan Cerdas</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brandGreen: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            300: '#86efac',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                        },
+                        brandBlue: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            900: '#0c4a6e',
+                        },
+                        white: '#F8FAFC',
+                        dark: '#1E293B'
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: #F1F5F9; 
+        }
+        .glass { 
+            background: rgba(248, 250, 252, 0.85); 
+            backdrop-filter: blur(12px); 
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .page { 
+            display: none; 
+            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1); 
+        }
+        .page.active { 
+            display: block; 
+        }
+        @keyframes slideUp { 
+            from { opacity: 0; transform: translateY(16px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden text-slate-800 antialiased">
+
+    <!-- PORTAL MASUK / PEMILIHAN PERAN -->
+    <div id="portalMasuk" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-100 p-4 overflow-y-auto">
+        <div class="max-w-3xl w-full text-center space-y-8 py-8">
+            <!-- Logo & Brand -->
+            <div class="flex flex-col items-center gap-3">
+                <div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-brandGreen-400 to-brandBlue-400 flex items-center justify-center text-white shadow-lg shadow-brandGreen-300/30">
+                    <i data-lucide="leaf" class="w-9 h-9 animate-pulse"></i>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-black text-slate-800 tracking-tight leading-none">BlueGreen CAP</h1>
+                    <p class="text-slate-500 text-xs font-bold tracking-widest uppercase mt-1">Community Action Platform</p>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <h2 class="text-2xl font-black text-slate-800">Selamat datang di Portal Lingkungan Cerdas</h2>
+                <p class="text-slate-500 text-sm max-w-md mx-auto">Silakan pilih peran masuk Anda untuk memulai aksi kelestarian bumi.</p>
+            </div>
+
+            <!-- Role Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto w-full pt-4">
+                <!-- Siswa Card -->
+                <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-xl hover:border-brandGreen-300 transition-all flex flex-col justify-between text-center relative group">
+                    <div class="space-y-4">
+                        <div class="w-16 h-16 mx-auto rounded-2xl bg-brandGreen-50 text-brandGreen-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <i data-lucide="graduation-cap" class="w-8 h-8"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-extrabold text-slate-800 text-lg">Masuk sebagai Siswa</h3>
+                            <p class="text-xs text-slate-400 mt-2 leading-relaxed">Laporkan setoran sampah harian Anda, kumpulkan poin, pantau statistik, dan tukarkan hadiah ramah lingkungan.</p>
+                        </div>
+                    </div>
+                    <button onclick="pilihPeran('siswa')" class="mt-6 w-full bg-brandGreen-500 hover:bg-brandGreen-600 text-white font-bold py-3 rounded-xl transition-all shadow-md shadow-brandGreen-500/10 flex items-center justify-center gap-2">
+                        <span>Siswa Portal</span> <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Admin Card -->
+                <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-xl hover:border-brandBlue-300 transition-all flex flex-col justify-between text-center relative group">
+                    <div class="space-y-4">
+                        <div class="w-16 h-16 mx-auto rounded-2xl bg-brandBlue-50 text-brandBlue-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <i data-lucide="shield" class="w-8 h-8"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-extrabold text-slate-800 text-lg">Masuk sebagai Admin</h3>
+                            <p class="text-xs text-slate-400 mt-2 leading-relaxed">Kelola semua aktivitas kelestarian lingkungan, pantau distribusi kategori sampah, rilis agenda baru, serta kelola daftar hadiah toko.</p>
+                        </div>
+                    </div>
+                    <button onclick="pilihPeran('admin')" class="mt-6 w-full bg-brandBlue-500 hover:bg-brandBlue-600 text-white font-bold py-3 rounded-xl transition-all shadow-md shadow-brandBlue-500/10 flex items-center justify-center gap-2">
+                        <span>Admin Portal</span> <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SIDEBAR (Desktop) -->
+    <aside class="hidden md:flex w-72 glass border-r border-slate-200/80 h-full flex-col p-6 shadow-sm z-20 shrink-0">
+        <div class="flex items-center gap-3 mb-8 px-2">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brandGreen-400 to-brandBlue-400 flex items-center justify-center text-white shadow-md shadow-brandGreen-300/30">
+                <i data-lucide="leaf" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h2 class="text-lg font-extrabold text-brandBlue-900 tracking-tight leading-none">BlueGreen</h2>
+                <span class="text-xs font-bold text-brandGreen-600 tracking-widest uppercase">Community Action</span>
+            </div>
+        </div>
+
+        <nav class="flex flex-col gap-1.5 font-semibold flex-1">
+            <button onclick="showPage('home')" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-100/50 hover:bg-brandGreen-100 hover:text-brandGreen-600 text-slate-600 transition-all text-left w-full" id="btn-home">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i> Dashboard
+            </button>
+            <button onclick="showPage('laporan')" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-brandGreen-100 hover:text-brandGreen-600 text-slate-600 transition-all text-left w-full" id="btn-laporan">
+                <i data-lucide="file-text" class="w-5 h-5"></i> Lapor Sampah
+            </button>
+            <button onclick="showPage('rewards')" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-brandGreen-100 hover:text-brandGreen-600 text-slate-600 transition-all text-left w-full" id="btn-rewards">
+                <i data-lucide="gift" class="w-5 h-5"></i> Tukar Hadiah
+            </button>
+            <button onclick="showPage('statistik')" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-brandGreen-100 hover:text-brandGreen-600 text-slate-600 transition-all text-left w-full" id="btn-statistik">
+                <i data-lucide="bar-chart-2" class="w-5 h-5"></i> Statistik Lingkungan
+            </button>
+            <button onclick="showPage('catatan')" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-brandGreen-100 hover:text-brandGreen-600 text-slate-600 transition-all text-left w-full" id="btn-catatan">
+                <i data-lucide="calendar" class="w-5 h-5"></i> Agenda Kegiatan
+            </button>
+            <button onclick="showPage('notifikasi')" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-brandGreen-100 hover:text-brandGreen-600 text-slate-600 transition-all text-left w-full relative" id="btn-notifikasi">
+                <i data-lucide="bell" class="w-5 h-5"></i> Notifikasi
+                <span id="notifBadge" class="hidden absolute top-4 right-4 w-2 h-2 bg-rose-500 rounded-full animate-ping"></span>
+            </button>
+            <button onclick="showPage('trash')" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-brandGreen-100 hover:text-brandGreen-600 text-slate-600 transition-all text-left w-full" id="btn-trash">
+                <i data-lucide="trash-2" class="w-5 h-5"></i> Keranjang Sampah
+            </button>
+            
+            <button onclick="showPage('profil')" class="nav-btn mt-auto flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-brandGreen-100 hover:text-brandGreen-600 text-slate-600 transition-all text-left w-full" id="btn-profil">
+                <i data-lucide="user" class="w-5 h-5"></i> Profil Saya
+            </button>
+        </nav>
+    </aside>
+
+    <!-- MOBILE NAVIGATION (Bottom) -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 glass border-t border-slate-200/85 z-50 flex justify-around py-2.5 shadow-[0_-4px_16px_rgba(0,0,0,0.03)] pb-safe px-2">
+        <button onclick="showPage('home')" class="flex flex-col items-center gap-1 p-2 text-slate-500 hover:text-brandGreen-600 transition-colors">
+            <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+            <span class="text-[9px] font-bold">Beranda</span>
+        </button>
+        <button onclick="showPage('laporan')" class="flex flex-col items-center gap-1 p-2 text-slate-500 hover:text-brandGreen-600 transition-colors">
+            <i data-lucide="file-text" class="w-5 h-5"></i>
+            <span class="text-[9px] font-bold">Lapor</span>
+        </button>
+        <button onclick="showPage('rewards')" class="flex flex-col items-center gap-1 p-2 text-slate-500 hover:text-brandGreen-600 transition-colors">
+            <i data-lucide="gift" class="w-5 h-5"></i>
+            <span class="text-[9px] font-bold">Hadiah</span>
+        </button>
+        <button onclick="showPage('statistik')" class="flex flex-col items-center gap-1 p-2 text-slate-500 hover:text-brandGreen-600 transition-colors">
+            <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
+            <span class="text-[9px] font-bold">Statistik</span>
+        </button>
+        <button onclick="showPage('notifikasi')" class="flex flex-col items-center gap-1 p-2 text-slate-500 hover:text-brandGreen-600 transition-colors relative">
+            <i data-lucide="bell" class="w-5 h-5"></i>
+            <span id="notifBadgeMobile" class="hidden absolute top-1.5 right-4 w-2 h-2 bg-rose-500 rounded-full animate-ping"></span>
+            <span class="text-[9px] font-bold">Notif</span>
+        </button>
+        <button onclick="showPage('profil')" class="flex flex-col items-center gap-1 p-2 text-slate-500 hover:text-brandGreen-600 transition-colors">
+            <i data-lucide="user" class="w-5 h-5"></i>
+            <span class="text-[9px] font-bold">Profil</span>
+        </button>
+    </nav>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-1 h-full overflow-y-auto p-4 md:p-8 pb-28 md:pb-8 relative">
+        
+        <!-- Toast Notification Container -->
+        <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 md:px-0"></div>
+
+        <!-- HOME / DASHBOARD -->
+        <div id="home" class="page active max-w-5xl mx-auto space-y-8">
+            <!-- Header Welcome -->
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-200/60">
+                <div class="flex items-center gap-4">
+                    <div id="avatarHomeContainer" class="w-12 h-12 rounded-full bg-brandBlue-100 text-brandBlue-500 flex items-center justify-center text-2xl font-bold shadow-inner overflow-hidden">
+                        <span id="initialAvatar">P</span>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-black text-slate-800 tracking-tight">Selamat Datang, <span id="displayNamaHome" class="text-brandGreen-600">Pengguna</span>!</h2>
+                        <p class="text-slate-500 text-sm mt-0.5">Semoga harimu menyenangkan, mari kita kurangi limbah bumi hari ini.</p>
+                    </div>
+                </div>
+                <div class="bg-brandGreen-50 border border-brandGreen-100 rounded-2xl px-4 py-2 flex items-center gap-2">
+                    <span class="flex h-2.5 w-2.5 relative">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brandGreen-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-brandGreen-500"></span>
+                    </span>
+                    <span class="text-xs font-bold text-brandGreen-600 uppercase tracking-wider" id="userMilestone">Penyelamat Pemula</span>
+                </div>
+            </div>
+
+            <!-- Banner Interaktif -->
+            <div class="bg-gradient-to-r from-brandGreen-600 to-emerald-500 p-6 md:p-8 rounded-3xl shadow-lg text-white relative overflow-hidden">
+                <div class="relative z-10 max-w-lg">
+                    <span class="bg-white/20 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Tips Hijau Hari Ini</span>
+                    <h3 class="text-xl md:text-2xl font-extrabold mt-4 mb-2 leading-tight" id="ecoTipTitle">Daur Ulang Plastik dengan Benar</h3>
+                    <p class="text-white/80 text-sm md:text-base leading-relaxed" id="ecoTipDesc">Pastikan untuk membilas wadah plastik sebelum dibuang ke tempat sampah daur ulang agar tidak mengontaminasi bahan lainnya.</p>
+                    <button onclick="generateRandomTip()" class="mt-4 inline-flex items-center gap-2 bg-white/20 hover:bg-white text-white hover:text-brandGreen-600 px-4 py-2 rounded-xl text-xs font-bold transition-all">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i> Tips Lainnya
+                    </button>
+                </div>
+                <div class="absolute right-0 bottom-0 top-0 w-1/3 hidden md:flex items-center justify-center opacity-15">
+                    <i data-lucide="leaf" class="w-48 h-48"></i>
+                </div>
+            </div>
+
+            <!-- Dashboard Stats -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/60 flex items-center gap-4 hover:shadow-md transition-all">
+                    <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center shrink-0">
+                        <i data-lucide="award" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Akumulasi Poin</p>
+                        <p class="text-2xl font-black text-slate-800 mt-1"><span id="poin">0</span> <span class="text-xs text-slate-400 font-medium">PTS</span></p>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/60 flex items-center gap-4 hover:shadow-md transition-all">
+                    <div class="w-12 h-12 rounded-xl bg-brandGreen-50 text-brandGreen-500 flex items-center justify-center shrink-0">
+                        <i data-lucide="scale" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Total Sampah</p>
+                        <p class="text-2xl font-black text-slate-800 mt-1"><span id="sampah">0</span> <span class="text-xs text-slate-400 font-medium">KG</span></p>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/60 flex items-center gap-4 hover:shadow-md transition-all">
+                    <div class="w-12 h-12 rounded-xl bg-brandBlue-50 text-brandBlue-500 flex items-center justify-center shrink-0">
+                        <i data-lucide="file-check" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Total Laporan</p>
+                        <p class="text-2xl font-black text-slate-800 mt-1"><span id="totalLaporanCount">0</span> <span class="text-xs text-slate-400 font-medium">DATA</span></p>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/60 flex items-center gap-4 hover:shadow-md transition-all">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-500 flex items-center justify-center shrink-0">
+                        <i data-lucide="sprout" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Tingkat Emisi CO2</p>
+                        <p class="text-2xl font-black text-emerald-600 mt-1">-<span id="co2Reduction">0</span> <span class="text-xs font-medium">KG CO2</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visualisasi Distribusi Kategori & Log Kegiatan -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Chart Distribusi Sampah -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/60 lg:col-span-7">
+                    <h3 class="text-base font-extrabold text-slate-800 mb-4 flex items-center gap-2">
+                        <i data-lucide="bar-chart-3" class="w-5 h-5 text-brandGreen-500"></i> Distribusi Kategori Sampah (KG)
+                    </h3>
+                    <div class="space-y-4" id="distributionBars">
+                        <!-- Bar item template -->
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span class="text-slate-600 flex items-center gap-1">🥤 Plastik</span>
+                                <span class="text-slate-800" id="stat-Plastik">0 kg</span>
+                            </div>
+                            <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                <div class="bg-brandBlue-400 h-full rounded-full transition-all duration-500" id="bar-Plastik" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span class="text-slate-600 flex items-center gap-1">🍃 Organik</span>
+                                <span class="text-slate-800" id="stat-Organik">0 kg</span>
+                            </div>
+                            <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                <div class="bg-emerald-400 h-full rounded-full transition-all duration-500" id="bar-Organik" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span class="text-slate-600 flex items-center gap-1">📄 Kertas</span>
+                                <span class="text-slate-800" id="stat-Kertas">0 kg</span>
+                            </div>
+                            <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                <div class="bg-amber-400 h-full rounded-full transition-all duration-500" id="bar-Kertas" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span class="text-slate-600 flex items-center gap-1">🥫 Logam</span>
+                                <span class="text-slate-800" id="stat-Logam">0 kg</span>
+                            </div>
+                            <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                <div class="bg-rose-400 h-full rounded-full transition-all duration-500" id="bar-Logam" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span class="text-slate-600 flex items-center gap-1">🍾 Kaca</span>
+                                <span class="text-slate-800" id="stat-Kaca">0 kg</span>
+                            </div>
+                            <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                <div class="bg-teal-400 h-full rounded-full transition-all duration-500" id="bar-Kaca" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Aktivitas Terakhir -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/60 lg:col-span-5 flex flex-col">
+                    <h3 class="text-base font-extrabold text-slate-800 mb-4 flex items-center gap-2">
+                        <i data-lucide="history" class="w-5 h-5 text-brandBlue-500"></i> Aktivitas Terakhir
+                    </h3>
+                    <div id="recentActivity" class="flex-1 flex flex-col justify-center text-center text-slate-400 py-6">
+                        Belum ada aktivitas baru.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- LAPORAN -->
+        <div id="laporan" class="page max-w-5xl mx-auto space-y-8">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-brandGreen-100 text-brandGreen-600 flex items-center justify-center">
+                    <i data-lucide="file-text" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-black text-slate-800">Laporan Sampah</h2>
+                    <p class="text-slate-500 text-xs">Silakan catat jumlah sampah yang diserahkan untuk proses pemilahan.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Form Input Laporan -->
+                <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200/60 lg:col-span-5 h-fit">
+                    <h3 class="text-base font-extrabold text-slate-800 mb-6 flex items-center gap-2">
+                        <i data-lucide="plus-circle" class="w-5 h-5 text-brandGreen-500"></i> Buat Laporan Baru
+                    </h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Nama Pelapor</label>
+                            <input id="nama" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brandGreen-400 focus:border-transparent outline-none transition-all text-sm" placeholder="Masukkan nama lengkap">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Kelas / Departemen</label>
+                            <input id="kelas" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brandGreen-400 focus:border-transparent outline-none transition-all text-sm" placeholder="Contoh: XII MIPA 2 / Logistik">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Jenis Sampah</label>
+                                <select id="jenis" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brandGreen-400 focus:border-transparent outline-none transition-all text-sm">
+                                    <option value="" disabled selected>Pilih jenis</option>
+                                    <option value="Plastik">🥤 Plastik</option>
+                                    <option value="Organik">🍃 Organik</option>
+                                    <option value="Kertas">📄 Kertas</option>
+                                    <option value="Logam">🥫 Logam</option>
+                                    <option value="Kaca">🍾 Kaca</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Berat (kg)</label>
+                                <input id="berat" type="number" min="0.1" step="0.1" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brandGreen-400 focus:border-transparent outline-none transition-all text-sm" placeholder="Contoh: 1.5">
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Foto Bukti (Opsional)</label>
+                            <div class="flex items-center justify-center w-full">
+                                <label for="gambar" class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-slate-300 rounded-xl cursor-pointer bg-slate-50 hover:bg-slate-100/70 transition-all">
+                                    <div class="flex flex-col items-center justify-center pt-4 pb-4">
+                                        <i data-lucide="camera" class="w-6 h-6 text-slate-400 mb-1"></i>
+                                        <p class="text-xs text-slate-500 font-medium">Klik untuk unggah foto</p>
+                                    </div>
+                                    <input id="gambar" type="file" accept="image/*" class="hidden" onchange="previewFileName(this)">
+                                </label>
+                            </div>
+                            <p id="fileName" class="text-xs text-brandGreen-600 mt-2 text-center font-bold"></p>
+                        </div>
+
+                        <button onclick="tambahLaporan()" class="w-full bg-brandGreen-500 hover:bg-brandGreen-600 text-white font-bold py-3.5 rounded-xl shadow-md shadow-brandGreen-500/10 hover:shadow-lg hover:shadow-brandGreen-500/20 transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Submit Laporan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Daftar Laporan Aktif -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <h3 class="text-base font-extrabold text-slate-800">Daftar Laporan Aktif</h3>
+                        
+                        <!-- Panel Cari & Filter -->
+                        <div class="flex items-center gap-2 w-full sm:w-auto">
+                            <div class="relative flex-1 sm:flex-none">
+                                <i data-lucide="search" class="absolute left-3 top-2.5 w-4 h-4 text-slate-400"></i>
+                                <input type="text" id="cariLaporan" oninput="filterLaporanList()" class="pl-9 pr-4 py-1.5 w-full bg-white border border-slate-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-brandGreen-400" placeholder="Cari pelapor...">
+                            </div>
+                            <select id="filterJenis" onchange="filterLaporanList()" class="px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-brandGreen-400">
+                                <option value="">Semua Kategori</option>
+                                <option value="Plastik">🥤 Plastik</option>
+                                <option value="Organik">🍃 Organik</option>
+                                <option value="Kertas">📄 Kertas</option>
+                                <option value="Logam">🥫 Logam</option>
+                                <option value="Kaca">🍾 Kaca</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="listLaporan" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="col-span-full text-center text-slate-400 py-12 bg-white rounded-2xl border border-dashed border-slate-300">
+                            Belum ada laporan aktif. Ayo mulai lestarikan lingkungan kita!
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- REWARDS (TUKAR POIN) -->
+        <div id="rewards" class="page max-w-5xl mx-auto space-y-8">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                        <i data-lucide="gift" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-black text-slate-800">Tukar Hadiah</h2>
+                        <p class="text-slate-500 text-xs">Apresiasi tinggi untuk Anda. Tukar poin yang Anda kumpulkan dengan merchandise eksklusif.</p>
+                    </div>
+                </div>
+                <div class="bg-amber-50 border border-amber-100 rounded-2xl px-4 py-2.5 flex items-center gap-3">
+                    <i data-lucide="award" class="w-5 h-5 text-amber-500"></i>
+                    <div>
+                        <span class="block text-[10px] font-bold text-slate-400 uppercase leading-none">Poin Tersedia</span>
+                        <span class="text-lg font-black text-slate-800" id="poinRewards">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid Layout Hadiah dan Form Admin -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8" id="rewardsLayoutGrid">
+                <!-- FORM TAMBAH HADIAH (HANYA TERLIHAT OLEH ADMIN) -->
+                <div id="adminRewardFormCol" class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200/60 lg:col-span-5 h-fit hidden">
+                    <h3 class="text-base font-extrabold text-slate-800 mb-6 flex items-center gap-2">
+                        <i data-lucide="plus-circle" class="w-5 h-5 text-amber-500"></i> Tambah Hadiah Baru
+                    </h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Nama Hadiah</label>
+                            <input id="rewardNameInput" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-400 focus:border-transparent outline-none transition-all text-sm" placeholder="Contoh: Stainless Straw Set">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Deskripsi Hadiah</label>
+                            <textarea id="rewardDescInput" rows="3" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-400 focus:border-transparent outline-none transition-all resize-none text-sm" placeholder="Rincian informasi barang..."></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Biaya Poin (PTS)</label>
+                            <input id="rewardPointsInput" type="number" min="1" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-400 focus:border-transparent outline-none transition-all text-sm" placeholder="Contoh: 150">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Foto/Gambar Hadiah</label>
+                            <div class="flex items-center justify-center w-full">
+                                <label for="rewardImageInput" class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-slate-300 rounded-xl cursor-pointer bg-slate-50 hover:bg-slate-100/70 transition-all">
+                                    <div class="flex flex-col items-center justify-center pt-4 pb-4">
+                                        <i data-lucide="image" class="w-6 h-6 text-slate-400 mb-1"></i>
+                                        <p class="text-xs text-slate-500 font-medium">Unggah berkas foto hadiah</p>
+                                    </div>
+                                    <input id="rewardImageInput" type="file" accept="image/*" class="hidden" onchange="previewRewardFileName(this)">
+                                </label>
+                            </div>
+                            <p id="rewardFileNameDisplay" class="text-xs text-amber-600 mt-2 text-center font-bold"></p>
+                        </div>
+                        <button onclick="tambahHadiahBaru()" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3.5 rounded-xl shadow-md shadow-amber-500/10 hover:shadow-lg transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="save" class="w-4 h-4"></i> Simpan & Tambah Hadiah
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Grid Kartu Hadiah -->
+                <div id="rewardsContainerCol" class="lg:col-span-12">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="rewardsContainer">
+                        <!-- Konten Dibuat Dinamis oleh JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STATISTIK -->
+        <div id="statistik" class="page max-w-5xl mx-auto space-y-8">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-brandGreen-100 text-brandGreen-600 flex items-center justify-center">
+                    <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-black text-slate-800">Statistik Lingkungan</h2>
+                    <p class="text-slate-500 text-xs">Analisis mendalam akumulasi sampah harian mingguan dan bulanan.</p>
+                </div>
+            </div>
+
+            <!-- SECTION 1: STATISTIK MINGGUAN -->
+            <div class="space-y-6">
+                <div class="border-b border-slate-200 pb-3">
+                    <h3 class="text-lg font-black text-slate-800 flex items-center gap-2">
+                        <span class="bg-brandGreen-500 text-white text-xs px-2.5 py-0.5 rounded-full uppercase">Mingguan</span>
+                        Tren Akumulasi Sampah Minggu Ini
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-1">Periode aktif berjalan: Senin, 8 Juni 2026 - Minggu, 14 Juni 2026</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Grafik Batang Mingguan -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/60 lg:col-span-7">
+                        <h4 class="text-sm font-extrabold text-slate-700 mb-6 flex items-center gap-2">
+                            <i data-lucide="activity" class="w-4.5 h-4.5 text-brandGreen-500"></i> Akumulasi Berat Harian (KG)
+                        </h4>
+                        <div class="flex items-end justify-between gap-2 pt-4 px-2" id="weeklyOverallBars">
+                            <!-- Generated dynamically by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Breakdown Kategori Mingguan -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/60 lg:col-span-5 flex flex-col justify-between space-y-6">
+                        <div>
+                            <h4 class="text-sm font-extrabold text-slate-700 mb-4 flex items-center gap-2">
+                                <i data-lucide="pie-chart" class="w-4.5 h-4.5 text-brandGreen-500"></i> Distribusi Kategori Mingguan
+                            </h4>
+                            <div class="space-y-3.5" id="weeklyTypesContainer">
+                                <!-- Generated dynamically by JS -->
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-500 uppercase">Total Minggu Ini</span>
+                            <span class="text-lg font-black text-slate-800" id="totalWeeklyWeightText">0 kg</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 2: STATISTIK BULANAN -->
+            <div class="space-y-6">
+                <div class="border-b border-slate-200 pb-3">
+                    <h3 class="text-lg font-black text-slate-800 flex items-center gap-2">
+                        <span class="bg-brandBlue-500 text-white text-xs px-2.5 py-0.5 rounded-full uppercase">Bulanan</span>
+                        Tren Akumulasi Sampah Bulanan (2026)
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-1">Analisis fluktuasi setoran sampah lintas bulan berjalan tahun ini</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Grafik Batang Bulanan -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/60 lg:col-span-7">
+                        <h4 class="text-sm font-extrabold text-slate-700 mb-6 flex items-center gap-2">
+                            <i data-lucide="trending-up" class="w-4.5 h-4.5 text-brandBlue-500"></i> Akumulasi Berat Bulanan (KG)
+                        </h4>
+                        <div class="flex items-end justify-between gap-1 pt-4 overflow-x-auto" id="monthlyOverallBars">
+                            <!-- Generated dynamically by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Breakdown Kategori Bulanan -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/60 lg:col-span-5 flex flex-col justify-between space-y-6">
+                        <div>
+                            <h4 class="text-sm font-extrabold text-slate-700 mb-4 flex items-center gap-2">
+                                <i data-lucide="pie-chart" class="w-4.5 h-4.5 text-brandBlue-500"></i> Distribusi Kategori Bulan Ini (Juni)
+                            </h4>
+                            <div class="space-y-3.5" id="monthlyTypesContainer">
+                                <!-- Generated dynamically by JS -->
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-500 uppercase">Total Bulan Ini</span>
+                            <span class="text-lg font-black text-slate-800" id="totalMonthlyWeightText">0 kg</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CATATAN / AGENDA KEGIATAN -->
+        <div id="catatan" class="page max-w-5xl mx-auto space-y-8">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-brandBlue-100 text-brandBlue-600 flex items-center justify-center">
+                    <i data-lucide="calendar" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-black text-slate-800">Catatan & Agenda Kegiatan</h2>
+                    <p class="text-slate-500 text-xs">Rencanakan agenda aksi bersih-bersih lingkungan, sosialisasi, atau janji kumpul tim.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Form Input Catatan -->
+                <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200/60 lg:col-span-5 h-fit">
+                    <h3 class="text-base font-extrabold text-slate-800 mb-6 flex items-center gap-2">
+                        <i data-lucide="pin" class="w-5 h-5 text-brandBlue-500"></i> Buat Agenda Baru
+                    </h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Judul Kegiatan</label>
+                            <input id="judulCatatan" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brandBlue-400 focus:border-transparent outline-none transition-all text-sm" placeholder="Contoh: Kerja Bakti Akbar Jumat Pagi">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Rincian Kegiatan</label>
+                            <textarea id="isiCatatan" rows="4" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brandBlue-400 focus:border-transparent outline-none transition-all resize-none text-sm" placeholder="Masukkan waktu, titik kumpul, dan peralatan yang wajib dibawa..."></textarea>
+                        </div>
+                        <button onclick="tambahCatatan()" class="w-full bg-brandBlue-500 hover:bg-brandBlue-600 text-white font-bold py-3.5 rounded-xl shadow-md shadow-brandBlue-500/10 hover:shadow-lg hover:shadow-brandBlue-500/20 transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="save" class="w-4 h-4"></i> Simpan Agenda
+                        </button>
+                    </div>
+                </div>
+
+                <!-- List Catatan / Memo Tempel -->
+                <div class="lg:col-span-7 space-y-4">
+                    <h3 class="text-base font-extrabold text-slate-800">Daftar Agenda Terjadwal</h3>
+                    <div id="listCatatan" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="col-span-full text-center text-slate-400 py-12 bg-white rounded-2xl border border-dashed border-slate-300">
+                            Belum ada agenda tersimpan. Buat agenda kegiatan barumu hari ini!
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- NOTIFIKASI -->
+        <div id="notifikasi" class="page max-w-2xl mx-auto space-y-6">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-brandGreen-100 text-brandGreen-600 flex items-center justify-center">
+                        <i data-lucide="bell" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-black text-slate-800">Notifikasi</h2>
+                        <p class="text-slate-500 text-xs">Dapatkan pengumuman aktivitas daur ulang terbaru Anda di sini.</p>
+                    </div>
+                </div>
+                <button onclick="clearNotif()" class="text-xs text-rose-500 hover:text-rose-700 font-bold bg-rose-50 px-3 py-1.5 rounded-xl hover:bg-rose-100 transition-all">Bersihkan</button>
+            </div>
+            <div id="listNotif" class="flex flex-col gap-3">
+                <div class="text-center text-slate-400 py-12 bg-white rounded-2xl border border-dashed border-slate-300">
+                    Tidak ada notifikasi baru.
+                </div>
+            </div>
+        </div>
+
+        <!-- KERANJANG SAMPAH (DIHAPUS) -->
+        <div id="trash" class="page max-w-5xl mx-auto space-y-6">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center">
+                    <i data-lucide="trash-2" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-black text-slate-800">Keranjang Sampah (Dihapus)</h2>
+                    <p class="text-slate-500 text-xs">Laporan yang terhapus disimpan sementara di sini agar dapat dipulihkan jika tidak sengaja terhapus.</p>
+                </div>
+            </div>
+            
+            <div id="listTrash" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="col-span-full text-center text-slate-400 py-12 bg-white rounded-2xl border border-dashed border-slate-300">
+                    Keranjang sampah kosong.
+                </div>
+            </div>
+        </div>
+
+        <!-- PROFIL -->
+        <div id="profil" class="page max-w-xl mx-auto space-y-6">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-slate-200 text-slate-600 flex items-center justify-center">
+                    <i data-lucide="user" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-black text-slate-800">Profil Saya</h2>
+                    <p class="text-slate-500 text-xs">Kelola data informasi identitas Anda sebagai penggerak lingkungan hijau.</p>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-200/60 text-center relative overflow-hidden">
+                <!-- Container Avatar Interaktif -->
+                <div class="relative w-28 h-28 mx-auto mb-4 group">
+                    <div id="avatarProfilContainer" class="w-28 h-28 rounded-3xl bg-brandBlue-100 text-slate-800 flex items-center justify-center text-4xl shadow-inner relative z-10 font-bold border-4 border-white overflow-hidden">
+                        <span id="displayInitialProfil">P</span>
+                    </div>
+                    <!-- Floating Camera Edit Badge -->
+                    <label for="inputFotoProfil" class="absolute bottom-1 right-1 bg-brandGreen-500 hover:bg-brandGreen-600 text-white p-2.5 rounded-2xl cursor-pointer z-20 shadow-md transition-all flex items-center justify-center border-2 border-white hover:scale-105 active:scale-95">
+                        <i data-lucide="camera" class="w-4 h-4"></i>
+                    </label>
+                    <input id="inputFotoProfil" type="file" accept="image/*" class="hidden" onchange="ubahFotoProfil(this)">
+                </div>
+
+                <!-- Alat Tambahan Pengelola Berkas Foto -->
+                <div class="flex justify-center gap-2 mb-6">
+                    <label for="inputFotoProfil" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer transition-all flex items-center gap-1.5 border border-slate-200">
+                        <i data-lucide="upload" class="w-3.5 h-3.5"></i> Pilih Foto Baru
+                    </label>
+                    <button id="btnHapusFoto" onclick="hapusFotoProfil()" class="hidden bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 border border-rose-100">
+                        <i data-lucide="image-off" class="w-3.5 h-3.5"></i> Hapus Foto
+                    </button>
+                </div>
+                
+                <div class="space-y-4 text-left relative z-10">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Nama Lengkap</label>
+                        <input id="editNama" class="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brandGreen-400 focus:border-transparent outline-none transition-all text-sm" placeholder="Contoh: Budi Santoso" value="Pengguna Setia">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Kelas / Departemen</label>
+                        <input id="editKelas" class="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brandGreen-400 focus:border-transparent outline-none transition-all text-sm" placeholder="Contoh: XII IPA 1" value="Keluarga Hijau">
+                    </div>
+
+                    <button onclick="simpanProfil()" class="w-full bg-brandGreen-500 hover:bg-brandGreen-600 text-white font-bold py-3.5 rounded-xl shadow-md shadow-brandGreen-500/10 hover:shadow-lg transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="save" class="w-4 h-4"></i> Simpan Perubahan Profil
+                    </button>
+                </div>
+
+                <!-- OPSI KELUAR / PINDAH SESI AKUN -->
+                <div class="mt-6 pt-6 border-t border-slate-100/80">
+                    <button onclick="keluarSesi()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 rounded-xl transition-all flex items-center justify-center gap-2 text-xs">
+                        <i data-lucide="log-out" class="w-4 h-4"></i> Ganti Peran / Keluar Sesi
+                    </button>
+                </div>
+                
+                <div class="absolute -right-12 -bottom-12 w-40 h-40 bg-brandGreen-50/50 rounded-full blur-2xl"></div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // State Management
+        let appState = {
+            role: null, // "siswa" | "admin"
+            laporan: [
+                { id: 101, nama: "Zaka Ramadan", kelas: "XI IPA 3", jenis: "Plastik", berat: 4.5, imgURL: "", tanggal: "08/06/2026" },
+                { id: 102, nama: "Nabila Putri", kelas: "XII IPS 1", jenis: "Organik", berat: 12.0, imgURL: "", tanggal: "07/06/2026" },
+                { id: 103, nama: "Andi Saputra", kelas: "Umum / Staf", jenis: "Kertas", berat: 8.2, imgURL: "", tanggal: "06/06/2026" },
+                { id: 104, nama: "Rian Hidayat", kelas: "X MIPA 1", jenis: "Logam", berat: 5.0, imgURL: "", tanggal: "25/05/2026" },
+                { id: 105, nama: "Siti Aminah", kelas: "XI IPS 2", jenis: "Kaca", berat: 9.5, imgURL: "", tanggal: "14/05/2026" },
+                { id: 106, nama: "Budi Utomo", kelas: "XII MIPA 4", jenis: "Organik", berat: 15.0, imgURL: "", tanggal: "03/04/2026" },
+                { id: 107, nama: "Dewi Lestari", kelas: "X IPS 3", jenis: "Plastik", berat: 6.8, imgURL: "", tanggal: "18/03/2026" }
+            ],
+            catatan: [
+                { judul: "Sosialisasi Pilah Sampah", isi: "Akan dilakukan sosialisasi pilah sampah anorganik di Aula Sekolah jam 09.00 WIB. Harap semua tim membawa tumbler masing-masing.", tanggal: "12/06/2026" },
+                { judul: "Gerakan Jumat Bersih", isi: "Kumpul di lapangan utama pukul 07.30 pagi, membawa sapu lidi, kantong sampah besar, dan sekop kecil.", tanggal: "15/06/2026" }
+            ],
+            trash: [],
+            notifikasi: [
+                { text: "🌿 Laporan baru diserahkan oleh Andi Saputra sebesar 8.2 kg.", waktu: "10:15" },
+                { text: "🏆 Anda mendapat badge kehormatan Penyelamat Bumi Pemula!", waktu: "Yesterday" }
+            ],
+            profil: { nama: "Fajar Gemilang", kelas: "XII MIPA 1", fotoURL: "" },
+            rewards: [
+                { id: 1, nama: "Bibit Pohon Mangga / Jambu", deskripsi: "Dapatkan sepasang bibit siap tanam untuk membantu penghijauan pekarangan rumah Anda.", poin: 150, imgURL: "", emoji: "🌱" },
+                { id: 2, nama: "Reusable Totebag BlueGreen", deskripsi: "Tas belanja kain berkualitas tinggi anti-air untuk mengurangi ketergantungan kantong plastik belanja.", poin: 200, imgURL: "", emoji: "👜" },
+                { id: 3, nama: "Stainless Steel Eco Tumbler", deskripsi: "Tumbler keren dengan logo BlueGreen yang menjaga suhu minuman dingin/panas hingga 8 jam.", poin: 500, imgURL: "", emoji: "🥤" }
+            ]
+        };
+
+        const ecoTips = [
+            { title: "Hindari Penggunaan Plastik Sekali Pakai", desc: "Mulai bawa kantong belanja kain and tumbler sendiri untuk mengurangi emisi produksi plastik baru." },
+            { title: "Kompos Sederhana di Rumah", desc: "Sampah sisa dapur (organik) menyumbang 60% total timbunan sampah. Anda bisa mengubahnya menjadi pupuk organik cair yang bernilai tinggi!" },
+            { title: "Pilah Sebelum Buang", desc: "Memilah sampah ke dalam 5 wadah (Plastik, Kertas, Organik, Logam, Kaca) mempermudah rantai daur ulang hingga 90%." },
+            { title: "Gunakan Sisi Belakang Kertas", desc: "Kertas yang baru terpakai satu sisi dapat disatukan kembali untuk dijadikan memo harian serbaguna." },
+            { title: "Cuci Kemasan Susu & Jus", desc: "Kemasan tetrapak dapat didaur ulang jika dibilas bersih terlebih dahulu dari residu cairan asam di dalamnya." }
+        ];
+
+        /* ===== PORTAL ROLE HANDLER ===== */
+        function pilihPeran(role) {
+            appState.role = role;
+            updateUI();
+            showToast(`Berhasil masuk sebagai ${role === 'admin' ? 'Admin' : 'Siswa'}!`);
+            addNotif(`🔐 Anda masuk sebagai ${role === 'admin' ? 'Admin' : 'Siswa'}.`);
+        }
+
+        function keluarSesi() {
+            appState.role = null;
+            updateUI();
+            showToast("Anda telah keluar dari sesi.");
+        }
+
+        /* ===== HELPER UTILS ===== */
+        function parseDate(dateStr) {
+            if (!dateStr) return new Date();
+            const parts = dateStr.split('/');
+            if (parts.length === 3) {
+                // Format: DD/MM/YYYY
+                return new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
+            }
+            return new Date();
+        }
+
+        function getEmoji(type) {
+            switch(type.toLowerCase()) {
+                case 'plastik': return '🥤';
+                case 'organik': return '🍃';
+                case 'kertas': return '📄';
+                case 'logam': return '🥫';
+                case 'kaca': return '🍾';
+                default: return '📦';
+            }
+        }
+
+        function getBarColorClass(type) {
+            switch(type.toLowerCase()) {
+                case 'plastik': return 'bg-sky-400';
+                case 'organik': return 'bg-emerald-400';
+                case 'kertas': return 'bg-amber-400';
+                case 'logam': return 'bg-rose-400';
+                case 'kaca': return 'bg-teal-400';
+                default: return 'bg-slate-400';
+            }
+        }
+
+        /* ===== NAVIGATION & UI ENGINE ===== */
+        function showPage(id) {
+            // Sembunyikan semua halaman
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            // Tampilkan halaman target
+            document.getElementById(id).classList.add('active');
+            
+            // Perbarui visual status tombol sidebar (Desktop)
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-brandGreen-100', 'text-brandGreen-600', 'bg-slate-100/50');
+                btn.classList.add('text-slate-600');
+            });
+            const activeBtn = document.getElementById(`btn-${id}`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-brandGreen-100', 'text-brandGreen-600');
+                activeBtn.classList.remove('text-slate-600');
+            }
+
+            // Hapus badge notifikasi jika pengguna berada di halaman notifikasi
+            if (id === 'notifikasi') {
+                document.getElementById('notifBadge').classList.add('hidden');
+                document.getElementById('notifBadgeMobile').classList.add('hidden');
+            }
+
+            // Render ulang grafik atau data jika ke dashboard atau statistik
+            if (id === 'home' || id === 'statistik') {
+                updateUI();
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const isError = type === 'error';
+            const bgClass = isError ? 'bg-rose-500 text-white' : 'bg-slate-900 text-white';
+            const icon = isError ? 'alert-triangle' : 'check-circle-2';
+            
+            toast.className = `${bgClass} px-4 py-3 rounded-2xl shadow-xl font-medium transform transition-all duration-300 translate-y-[-20px] opacity-0 flex items-center justify-between gap-3 text-sm`;
+            toast.innerHTML = `
+                <div class="flex items-center gap-2">
+                    <i data-lucide="${icon}" class="w-5 h-5 shrink-0"></i>
+                    <span>${message}</span>
+                </div>
+                <button class="opacity-70 hover:opacity-100" onclick="this.parentElement.remove()"><i data-lucide="x" class="w-4 h-4"></i></button>
+            `;
+            
+            container.appendChild(toast);
+            lucide.createIcons();
+            
+            // Animate in
+            setTimeout(() => {
+                toast.classList.remove('translate-y-[-20px]', 'opacity-0');
+            }, 50);
+
+            // Auto remove setelah 4 detik
+            setTimeout(() => {
+                toast.classList.add('translate-y-[-20px]', 'opacity-0');
+                setTimeout(() => toast.remove(), 400);
+            }, 4000);
+        }
+
+        function previewFileName(input) {
+            const nameDisplay = document.getElementById('fileName');
+            if (input.files && input.files[0]) {
+                nameDisplay.innerText = "📁 Tersisip: " + input.files[0].name;
+            } else {
+                nameDisplay.innerText = "";
+            }
+        }
+
+        function generateRandomTip() {
+            const randomIdx = Math.floor(Math.random() * ecoTips.length);
+            const tip = ecoTips[randomIdx];
+            document.getElementById('ecoTipTitle').innerText = tip.title;
+            document.getElementById('ecoTipDesc').innerText = tip.desc;
+        }
+
+        /* ===== LAPORAN LOGIC ===== */
+        function tambahLaporan() {
+            const nama = document.getElementById('nama').value.trim();
+            const kelas = document.getElementById('kelas').value.trim();
+            const jenis = document.getElementById('jenis').value;
+            const berat = parseFloat(document.getElementById('berat').value);
+            const file = document.getElementById('gambar').files[0];
+
+            if (!nama || !kelas || !jenis || !berat || isNaN(berat) || berat <= 0) {
+                showToast("Harap lengkapi semua isian laporan dengan benar!", "error");
+                return;
+            }
+
+            let imgURL = "";
+            if (file) {
+                imgURL = URL.createObjectURL(file);
+            }
+
+            const data = {
+                id: Date.now(),
+                nama, 
+                kelas, 
+                jenis, 
+                berat, 
+                imgURL,
+                tanggal: new Date().toLocaleDateString('id-ID')
+            };
+
+            appState.laporan.unshift(data);
+
+            // Reset Input
+            document.getElementById('nama').value = '';
+            document.getElementById('kelas').value = '';
+            document.getElementById('jenis').value = '';
+            document.getElementById('berat').value = '';
+            document.getElementById('gambar').value = '';
+            document.getElementById('fileName').innerText = '';
+
+            updateUI();
+            addNotif(`🌿 Laporan baru diserahkan oleh ${nama}: ${jenis} seberat ${berat} kg.`);
+            showToast("Sukses mengirim laporan sampah!");
+        }
+
+        function hapusLaporan(id) {
+            const index = appState.laporan.findIndex(l => l.id === id);
+            if (index !== -1) {
+                appState.trash.unshift(appState.laporan[index]);
+                appState.laporan.splice(index, 1);
+                updateUI();
+                showToast("Laporan dipindahkan ke Keranjang Sampah.");
+            }
+        }
+
+        function filterLaporanList() {
+            const cariVal = document.getElementById('cariLaporan').value.toLowerCase();
+            const jenisVal = document.getElementById('filterJenis').value;
+            renderLaporan(cariVal, jenisVal);
+        }
+
+        /* ===== KERANJANG SAMPAH LOGIC ===== */
+        function restoreTrash(id) {
+            const index = appState.trash.findIndex(t => t.id === id);
+            if (index !== -1) {
+                appState.laporan.unshift(appState.trash[index]);
+                appState.trash.splice(index, 1);
+                updateUI();
+                showToast("Laporan berhasil dikembalikan!");
+            }
+        }
+
+        function hapusPermanen(id) {
+            const index = appState.trash.findIndex(t => t.id === id);
+            if (index !== -1) {
+                appState.trash.splice(index, 1);
+                renderTrash();
+                showToast("Laporan berhasil dihapus secara permanen.", "error");
+            }
+        }
+
+        /* ===== AGENDA/CATATAN LOGIC ===== */
+        function tambahCatatan() {
+            const judul = document.getElementById('judulCatatan').value.trim();
+            const isi = document.getElementById('isiCatatan').value.trim();
+
+            if (!judul || !isi) {
+                showToast("Judul dan rincian agenda tidak boleh kosong!", "error");
+                return;
+            }
+
+            appState.catatan.unshift({ 
+                judul, 
+                isi, 
+                tanggal: new Date().toLocaleDateString('id-ID') 
+            });
+            
+            document.getElementById('judulCatatan').value = '';
+            document.getElementById('isiCatatan').value = '';
+            
+            renderCatatan();
+            addNotif(`📅 Agenda baru dijadwalkan: "${judul}"`);
+            showToast("Agenda sukses tersimpan!");
+        }
+
+        function hapusCatatan(index) {
+            appState.catatan.splice(index, 1);
+            renderCatatan();
+            showToast("Agenda berhasil dihapus.");
+        }
+
+        /* ===== NOTIFIKASI LOGIC ===== */
+        function addNotif(text) {
+            const waktu = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            appState.notifikasi.unshift({ text, waktu });
+            
+            // Aktifkan Badge Notifikasi Merah
+            document.getElementById('notifBadge').classList.remove('hidden');
+            document.getElementById('notifBadgeMobile').classList.remove('hidden');
+            
+            renderNotif();
+        }
+
+        function clearNotif() {
+            appState.notifikasi = [];
+            renderNotif();
+            showToast("Semua notifikasi dibersihkan.");
+        }
+
+        /* ===== REWARDS / TUKAR POIN LOGIC ===== */
+        function redeemReward(rewardName, pointCost) {
+            let totalSampah = appState.laporan.reduce((sum, item) => sum + item.berat, 0);
+            let totalPoin = Math.round(totalSampah * 10);
+
+            if (totalPoin < pointCost) {
+                showToast(`Poin Anda tidak cukup untuk menukar "${rewardName}". Butuh ${pointCost} poin.`, "error");
+                return;
+            }
+
+            showToast("Sukses menukar! " + rewardName + " akan disiapkan untuk Anda.", "success");
+            addNotif(`🎁 Anda menukarkan ${pointCost} poin untuk "${rewardName}".`);
+            
+            const virtualMinus = - (pointCost / 10);
+            appState.laporan.push({
+                id: Date.now() + Math.random(),
+                nama: appState.profil.nama,
+                kelas: "Redeem Reward",
+                jenis: "Daur Ulang",
+                berat: virtualMinus,
+                imgURL: "",
+                tanggal: new Date().toLocaleDateString('id-ID')
+            });
+
+            updateUI();
+        }
+
+        /* ===== ADMIN: KELOLA HADIAH LOGIC ===== */
+        function previewRewardFileName(input) {
+            const display = document.getElementById("rewardFileNameDisplay");
+            if (input.files && input.files[0]) {
+                display.innerText = "📁 Tersisip: " + input.files[0].name;
+            } else {
+                display.innerText = "";
+            }
+        }
+
+        function tambahHadiahBaru() {
+            const nameInput = document.getElementById("rewardNameInput");
+            const descInput = document.getElementById("rewardDescInput");
+            const pointsInput = document.getElementById("rewardPointsInput");
+            const fileInput = document.getElementById("rewardImageInput");
+            const fileDisplay = document.getElementById("rewardFileNameDisplay");
+
+            const nama = nameInput.value.trim();
+            const deskripsi = descInput.value.trim();
+            const poin = parseInt(pointsInput.value);
+
+            if (!nama || !deskripsi || isNaN(poin) || poin <= 0) {
+                showToast("Harap lengkapi semua kolom hadiah dengan benar!", "error");
+                return;
+            }
+
+            let imgURL = "";
+            if (fileInput.files && fileInput.files[0]) {
+                imgURL = URL.createObjectURL(fileInput.files[0]);
+            }
+
+            const newReward = {
+                id: Date.now(),
+                nama: nama,
+                deskripsi: deskripsi,
+                poin: poin,
+                imgURL: imgURL,
+                emoji: "🎁"
+            };
+
+            appState.rewards.unshift(newReward);
+
+            // Reset inputs
+            nameInput.value = "";
+            descInput.value = "";
+            pointsInput.value = "";
+            fileInput.value = "";
+            if (fileDisplay) fileDisplay.innerText = "";
+
+            updateUI();
+            addNotif(`🎁 Admin merilis hadiah baru: "${nama}" senilai ${poin} PTS.`);
+            showToast(`Hadiah "${nama}" berhasil didaftarkan!`);
+        }
+
+        function hapusHadiah(id) {
+            const index = appState.rewards.findIndex(r => r.id === id);
+            if (index !== -1) {
+                const rewardName = appState.rewards[index].nama;
+                appState.rewards.splice(index, 1);
+                updateUI();
+                addNotif(`🎁 Admin menghapus hadiah: "${rewardName}".`);
+                showToast(`Hadiah "${rewardName}" telah dihapus dari sistem.`, "error");
+            }
+        }
+
+        /* ===== PROFIL LOGIC ===== */
+        function ubahFotoProfil(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                appState.profil.fotoURL = URL.createObjectURL(file);
+                updateUI();
+                showToast("Foto profil berhasil diubah!");
+                addNotif("👤 Anda telah memperbarui foto profil Anda.");
+            }
+        }
+
+        function hapusFotoProfil() {
+            appState.profil.fotoURL = "";
+            document.getElementById('inputFotoProfil').value = ""; // reset element input file
+            updateUI();
+            showToast("Foto profil berhasil dihapus.");
+            addNotif("👤 Anda telah menghapus foto profil Anda.");
+        }
+
+        function simpanProfil() {
+            const namaBaru = document.getElementById('editNama').value.trim() || "Pengguna";
+            const kelasBaru = document.getElementById('editKelas').value.trim() || "Keluarga Hijau";
+            
+            appState.profil.nama = namaBaru;
+            appState.profil.kelas = kelasBaru;
+
+            showToast("Perubahan profil berhasil disimpan!");
+            addNotif(`👤 Anda telah memperbarui informasi profil.`);
+            updateUI();
+        }
+
+        /* ===== STATISTIK ANALYTICS SYSTEM ===== */
+        function renderStatistik() {
+            const weeklyOverallData = [0, 0, 0, 0, 0, 0, 0]; // Mon-Sun
+            const weeklyTypes = { Plastik: 0, Organik: 0, Kertas: 0, Logam: 0, Kaca: 0 };
+            
+            const monthlyOverallData = Array(12).fill(0); // Jan-Dec
+            const monthlyTypes = { Plastik: 0, Organik: 0, Kertas: 0, Logam: 0, Kaca: 0 };
+
+            const todayRef = new Date(2026, 5, 10); // Reference date: Wed, 10 June 2026
+            
+            // Get start of week (Monday) for reference date June 10
+            const startOfWeek = new Date(todayRef);
+            const day = startOfWeek.getDay();
+            const diff = startOfWeek.getDate() - day + (day === 0 ? -6 : 1);
+            startOfWeek.setDate(diff);
+            startOfWeek.setHours(0,0,0,0);
+            
+            const endOfWeek = new Date(startOfWeek);
+            endOfWeek.setDate(endOfWeek.getDate() + 6);
+            endOfWeek.setHours(23,59,59,999);
+
+            const currentMonth = todayRef.getMonth(); // 5 for June
+            const currentYear = todayRef.getFullYear(); // 2026
+
+            appState.laporan.forEach(item => {
+                if (item.berat <= 0) return; // skip rewards
+
+                const itemDate = parseDate(item.tanggal);
+                
+                // Monthly trend (filtered by current year 2026)
+                if (itemDate.getFullYear() === currentYear) {
+                    const monthIndex = itemDate.getMonth();
+                    monthlyOverallData[monthIndex] += item.berat;
+
+                    // If report is in the current month (June)
+                    if (monthIndex === currentMonth) {
+                        if (monthlyTypes[item.jenis] !== undefined) {
+                            monthlyTypes[item.jenis] += item.berat;
+                        }
+                    }
+                }
+
+                // Weekly trend
+                if (itemDate >= startOfWeek && itemDate <= endOfWeek) {
+                    // getDay(): Mon=1, Tue=2, ..., Sat=6, Sun=0
+                    let dayIdx = itemDate.getDay() - 1;
+                    if (dayIdx === -1) dayIdx = 6; // Sunday to index 6
+                    weeklyOverallData[dayIdx] += item.berat;
+
+                    if (weeklyTypes[item.jenis] !== undefined) {
+                        weeklyTypes[item.jenis] += item.berat;
+                    }
+                }
+            });
+
+            // Render Weekly Overall (Vertical Bars)
+            const maxWeeklyWeight = Math.max(...weeklyOverallData, 1);
+            const days = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+            const weeklyOverallHtml = weeklyOverallData.map((weight, idx) => {
+                const pct = (weight / maxWeeklyWeight) * 100;
+                return `
+                    <div class="flex flex-col items-center flex-1 group">
+                        <div class="relative w-full flex flex-col justify-end h-40 bg-slate-50 rounded-xl overflow-hidden border border-slate-100">
+                            <div class="absolute top-2 left-0 right-0 text-center opacity-0 group-hover:opacity-100 transition-opacity bg-slate-900 text-white text-[9px] py-0.5 px-1 rounded mx-auto w-fit z-10 font-bold">
+                                ${weight.toFixed(1)} kg
+                            </div>
+                            <div class="bg-brandGreen-400 hover:bg-brandGreen-500 w-full rounded-t-lg transition-all duration-500" style="height: ${pct}%"></div>
+                        </div>
+                        <span class="text-xs font-bold text-slate-500 mt-2">${days[idx]}</span>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('weeklyOverallBars').innerHTML = weeklyOverallHtml;
+
+            // Render Weekly Types (Horizontal Bars)
+            const maxWeeklyType = Math.max(...Object.values(weeklyTypes), 1);
+            const weeklyTypesHtml = Object.keys(weeklyTypes).map(type => {
+                const weight = weeklyTypes[type];
+                const pct = (weight / maxWeeklyType) * 100;
+                return `
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span class="text-slate-600 flex items-center gap-1">${getEmoji(type)} ${type}</span>
+                            <span class="text-slate-800">${weight.toFixed(1)} kg</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                            <div class="${getBarColorClass(type)} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('weeklyTypesContainer').innerHTML = weeklyTypesHtml;
+
+            // Render Monthly Overall (Vertical Bars)
+            const maxMonthlyWeight = Math.max(...monthlyOverallData, 1);
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            const monthlyOverallHtml = monthlyOverallData.map((weight, idx) => {
+                const pct = (weight / maxMonthlyWeight) * 100;
+                return `
+                    <div class="flex flex-col items-center flex-1 group min-w-[32px]">
+                        <div class="relative w-full flex flex-col justify-end h-40 bg-slate-50 rounded-xl overflow-hidden border border-slate-100">
+                            <div class="absolute top-2 left-0 right-0 text-center opacity-0 group-hover:opacity-100 transition-opacity bg-slate-900 text-white text-[9px] py-0.5 px-1 rounded mx-auto w-fit z-10 font-bold">
+                                ${weight.toFixed(1)} kg
+                            </div>
+                            <div class="bg-brandBlue-400 hover:bg-brandBlue-50 w-full rounded-t-lg transition-all duration-500" style="height: ${pct}%"></div>
+                        </div>
+                        <span class="text-[10px] font-bold text-slate-500 mt-2">${months[idx]}</span>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('monthlyOverallBars').innerHTML = monthlyOverallHtml;
+
+            // Render Monthly Types (Horizontal Bars)
+            const maxMonthlyType = Math.max(...Object.values(monthlyTypes), 1);
+            const monthlyTypesHtml = Object.keys(monthlyTypes).map(type => {
+                const weight = monthlyTypes[type];
+                const pct = (weight / maxMonthlyType) * 100;
+                return `
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span class="text-slate-600 flex items-center gap-1">${getEmoji(type)} ${type}</span>
+                            <span class="text-slate-800">${weight.toFixed(1)} kg</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                            <div class="${getBarColorClass(type)} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('monthlyTypesContainer').innerHTML = monthlyTypesHtml;
+            
+            // Summaries
+            const totalWeekly = Object.values(weeklyTypes).reduce((a, b) => a + b, 0);
+            document.getElementById('totalWeeklyWeightText').innerText = `${totalWeekly.toFixed(1)} kg`;
+            const totalMonthly = Object.values(monthlyTypes).reduce((a, b) => a + b, 0);
+            document.getElementById('totalMonthlyWeightText').innerText = `${totalMonthly.toFixed(1)} kg`;
+        }
+
+        /* ===== RENDER ENGINE & VISUALISASI DATA ===== */
+        function updateUI() {
+            // Kontrol Tampilan Portal Pemilihan Peran
+            const portal = document.getElementById("portalMasuk");
+            const sidebar = document.querySelector('aside');
+            const mainContent = document.querySelector('main');
+
+            if (!appState.role) {
+                if (portal) portal.classList.remove('hidden');
+                if (sidebar) sidebar.classList.add('!hidden');
+                if (mainContent) mainContent.classList.add('hidden');
+                lucide.createIcons();
+                return;
+            } else {
+                if (portal) portal.classList.add('hidden');
+                if (sidebar) sidebar.classList.remove('!hidden');
+                if (mainContent) mainContent.classList.remove('hidden');
+            }
+
+            // Hitung akumulasi statistik riwayat aktif
+            const totalSampahReal = appState.laporan.reduce((sum, item) => sum + item.berat, 0);
+            const totalSampahClean = Math.max(0, totalSampahReal); // pastikan tidak minus karena simulasi
+            const totalPoin = Math.max(0, Math.round(totalSampahReal * 10));
+            const totalLaporan = appState.laporan.filter(l => l.berat > 0).length;
+
+            // Reduksi Emisi CO2 Virtual (Asumsi: 1 kg sampah terdaur-ulang menghemat ~1.5 kg CO2)
+            const co2Saved = (totalSampahClean * 1.5).toFixed(1);
+
+            // Update statistik angka utama
+            document.getElementById("poin").innerText = totalPoin;
+            document.getElementById("poinRewards").innerText = totalPoin;
+            document.getElementById("sampah").innerText = totalSampahClean.toFixed(1);
+            document.getElementById("totalLaporanCount").innerText = totalLaporan;
+            document.getElementById("co2Reduction").innerText = co2Saved;
+
+            // Milestones & Rank berdasarkan Poin
+            let rank = "Penyelamat Pemula";
+            if (totalPoin >= 500) rank = "Prajurit Hijau";
+            if (totalPoin >= 1000) rank = "Pelindung Ekosistem";
+            if (totalPoin >= 2000) rank = "Duta BlueGreen Utama";
+            document.getElementById("userMilestone").innerText = rank;
+
+            // Update inisial nama atau foto profil di Container Avatar
+            const nama = appState.profil.nama;
+            document.getElementById('displayNamaHome').innerText = nama;
+            const initials = nama.substring(0, 2).toUpperCase();
+
+            const avHome = document.getElementById('avatarHomeContainer');
+            const avProfil = document.getElementById('avatarProfilContainer');
+            const btnHapus = document.getElementById('btnHapusFoto');
+
+            if (appState.profil.fotoURL) {
+                avHome.innerHTML = `<img src="${appState.profil.fotoURL}" class="w-full h-full object-cover rounded-full">`;
+                avProfil.innerHTML = `<img src="${appState.profil.fotoURL}" class="w-full h-full object-cover">`;
+                if (btnHapus) btnHapus.classList.remove('hidden');
+            } else {
+                avHome.innerHTML = `<span id="initialAvatar">${initials}</span>`;
+                avProfil.innerHTML = `<span id="displayInitialProfil">${initials}</span>`;
+                if (btnHapus) btnHapus.classList.add('hidden');
+            }
+
+            // Render semua bagian dinamis
+            renderLaporan();
+            renderCatatan();
+            renderTrash();
+            renderNotif();
+            renderRecentActivity();
+            renderCharts(totalSampahClean);
+            renderRewards();
+            renderStatistik();
+            
+            // Trigger Lucide Icons
+            lucide.createIcons();
+        }
+
+        function renderCharts(totalSampah) {
+            // Kategori akumulasi
+            const categories = { Plastik: 0, Organik: 0, Kertas: 0, Logam: 0, Kaca: 0 };
+            appState.laporan.forEach(item => {
+                if (item.berat > 0 && categories[item.jenis] !== undefined) {
+                    categories[item.jenis] += item.berat;
+                }
+            });
+
+            // Cari nilai terbesar untuk penentuan persentase grafik batang
+            let maxVal = 0;
+            for (let cat in categories) {
+                if (categories[cat] > maxVal) maxVal = categories[cat];
+            }
+
+            // Atur lebar lebar bar secara proporsional
+            for (let cat in categories) {
+                const count = categories[cat];
+                document.getElementById(`stat-${cat}`).innerText = `${count.toFixed(1)} kg`;
+                const percentage = maxVal > 0 ? (count / maxVal) * 100 : 0;
+                document.getElementById(`bar-${cat}`).style.width = `${percentage}%`;
+            }
+        }
+
+        const getBadgeStyle = (jenis) => {
+            switch(jenis.toLowerCase()) {
+                case 'plastik': return 'bg-sky-50 text-sky-700 border-sky-100';
+                case 'organik': return 'bg-emerald-50 text-emerald-700 border-emerald-100';
+                case 'kertas': return 'bg-amber-50 text-amber-700 border-amber-100';
+                case 'logam': return 'bg-rose-50 text-rose-700 border-rose-100';
+                case 'kaca': return 'bg-teal-50 text-teal-700 border-teal-100';
+                default: return 'bg-slate-50 text-slate-700 border-slate-100';
+            }
+        };
+
+        function renderLaporan(cari = "", filterJenis = "") {
+            const container = document.getElementById("listLaporan");
+            
+            // Filter laporan
+            let filtered = appState.laporan.filter(l => l.berat > 0); // singkirkan entri reduksi poin virtual
+
+            if (cari) {
+                filtered = filtered.filter(l => l.nama.toLowerCase().includes(cari) || l.kelas.toLowerCase().includes(cari));
+            }
+
+            if (filterJenis) {
+                filtered = filtered.filter(l => l.jenis === filterJenis);
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center text-slate-400 py-12 bg-white rounded-2xl border border-dashed border-slate-200">
+                        <i data-lucide="info" class="w-8 h-8 mx-auto text-slate-300 mb-2"></i>
+                        Data laporan tidak ditemukan atau masih kosong.
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = filtered.map((l) => `
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 flex flex-col justify-between hover:shadow-md hover:border-slate-300 transition-all">
+                    <div>
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h4 class="font-bold text-slate-800 leading-tight">${l.nama}</h4>
+                                <p class="text-[10px] font-semibold text-slate-400 mt-1">${l.kelas} • ${l.tanggal}</p>
+                            </div>
+                            <span class="px-2.5 py-0.5 text-[10px] font-bold rounded-lg border uppercase ${getBadgeStyle(l.jenis)}">${l.jenis}</span>
+                        </div>
+                        <div class="flex items-center gap-2 mb-4 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                            <i data-lucide="scale" class="w-4 h-4 text-brandGreen-500"></i>
+                            <span class="text-base font-black text-slate-700">${l.berat} kg <span class="text-xs font-bold text-brandGreen-500">(+${Math.round(l.berat * 10)} pts)</span></span>
+                        </div>
+                        ${l.imgURL ? `<div class="w-full h-32 rounded-xl bg-slate-50 mb-3 overflow-hidden border border-slate-100"><img src="${l.imgURL}" class="w-full h-full object-cover"></div>` : ''}
+                    </div>
+                    <button onclick="hapusLaporan(${l.id})" class="mt-2 w-full py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold rounded-xl text-xs transition-all flex items-center justify-center gap-1.5">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus Laporan
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function renderCatatan() {
+            const container = document.getElementById("listCatatan");
+            if (appState.catatan.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center text-slate-400 py-12 bg-white rounded-2xl border border-dashed border-slate-200">
+                        <i data-lucide="calendar-x" class="w-8 h-8 mx-auto text-slate-300 mb-2"></i>
+                        Tidak ada agenda terdaftar.
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = appState.catatan.map((c, i) => `
+                <div class="bg-amber-50/55 p-5 rounded-2xl border border-amber-200/60 relative group">
+                    <button onclick="hapusCatatan(${i})" class="absolute top-4 right-4 text-slate-400 hover:text-rose-600 transition-colors p-1 bg-white rounded-full border border-amber-100 shadow-sm opacity-0 group-hover:opacity-100">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <span class="text-[9px] font-black text-amber-600 bg-amber-100 px-2 py-0.5 rounded-md uppercase tracking-wider">${c.tanggal}</span>
+                    <h4 class="font-extrabold text-slate-800 text-base mt-2.5 mb-1.5 leading-tight">${c.judul}</h4>
+                    <p class="text-slate-600 text-xs leading-relaxed whitespace-pre-line">${c.isi}</p>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function renderTrash() {
+            const container = document.getElementById("listTrash");
+            if (appState.trash.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center text-slate-400 py-12 bg-white rounded-2xl border border-dashed border-slate-200">
+                        <i data-lucide="inbox" class="w-8 h-8 mx-auto text-slate-300 mb-2"></i>
+                        Keranjang sampah kosong.
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = appState.trash.map((t) => `
+                <div class="bg-white/80 border border-slate-200 p-5 rounded-2xl shadow-sm">
+                    <div class="flex justify-between items-start mb-2">
+                        <h4 class="font-bold text-slate-700 leading-tight">${t.nama} <span class="text-xs font-semibold text-slate-400 block mt-0.5">${t.kelas}</span></h4>
+                        <span class="text-[9px] font-bold bg-slate-100 px-2.5 py-0.5 rounded border uppercase">${t.jenis}</span>
+                    </div>
+                    <p class="text-slate-800 text-xs font-black mb-4">Berat: ${t.berat} kg</p>
+                    <div class="flex gap-2">
+                        <button onclick="restoreTrash(${t.id})" class="flex-1 py-2 bg-slate-100 text-slate-700 hover:bg-brandGreen-100 hover:text-brandGreen-700 font-bold rounded-xl text-xs transition-all flex items-center justify-center gap-1">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Pulihkan
+                        </button>
+                        <button onclick="hapusPermanen(${t.id})" class="flex-1 py-2 bg-rose-50 text-rose-600 hover:bg-rose-100 font-bold rounded-xl text-xs transition-all flex items-center justify-center gap-1">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i> Hapus Permanen
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function renderNotif() {
+            const container = document.getElementById("listNotif");
+            if (appState.notifikasi.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center text-slate-400 py-12 bg-white rounded-2xl border border-dashed border-slate-200">
+                        <i data-lucide="bell-off" class="w-8 h-8 mx-auto text-slate-300 mb-2"></i>
+                        Tidak ada notifikasi baru saat ini.
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = appState.notifikasi.map(n => `
+                <div class="bg-white p-4 rounded-xl border border-slate-100 flex justify-between items-start gap-4">
+                    <div class="flex items-start gap-3">
+                        <div class="w-2.5 h-2.5 bg-brandGreen-400 rounded-full mt-1.5 shrink-0"></div>
+                        <p class="text-slate-700 text-xs leading-relaxed">${n.text}</p>
+                    </div>
+                    <span class="text-[10px] font-bold text-slate-400 whitespace-nowrap ml-4">${n.waktu}</span>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function renderRecentActivity() {
+            const container = document.getElementById("recentActivity");
+            // Ambil data laporan aktual (berat > 0)
+            const realLaporan = appState.laporan.filter(l => l.berat > 0);
+            
+            if (realLaporan.length === 0) {
+                container.innerHTML = `
+                    <div class="py-6">
+                        <i data-lucide="clipboard-list" class="w-8 h-8 mx-auto text-slate-300 mb-2"></i>
+                        <p class="text-xs">Belum ada aktivitas laporan terbaru.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+            } else {
+                const latest = realLaporan[0];
+                container.innerHTML = `
+                    <div class="text-left bg-slate-50/70 p-4 rounded-2xl border border-slate-100 space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-brandGreen-100 text-brandGreen-600 flex items-center justify-center shrink-0">
+                                <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <p class="text-slate-800 text-xs font-bold leading-none">Penyetoran Sampah Baru</p>
+                                <span class="text-[10px] text-slate-400 font-semibold">Telah tercatat di database utama</span>
+                            </div>
+                        </div>
+                        <div class="border-t border-slate-200/60 pt-3">
+                            <p class="text-xs text-slate-700"><b>${latest.nama}</b> baru saja mendaftarkan sampah jenis <b>${latest.jenis}</b> seberat <b>${latest.berat} kg</b>.</p>
+                            <p class="text-[10px] text-slate-400 font-bold mt-2 flex items-center gap-1">
+                                <i data-lucide="clock" class="w-3.5 h-3.5"></i> ${latest.tanggal}
+                            </p>
+                        </div>
+                    </div>
+                `;
+                lucide.createIcons();
+            }
+        }
+
+        /* ===== RENDERING DAFTAR HADIAH (DINAMIS & AMAN PERAN) ===== */
+        function renderRewards() {
+            const container = document.getElementById("rewardsContainer");
+            const adminFormCol = document.getElementById("adminRewardFormCol");
+            const rewardsCol = document.getElementById("rewardsContainerCol");
+            
+            // Tampilkan atau sembunyikan form admin sesuai peran pengguna
+            if (appState.role === 'admin') {
+                if (adminFormCol) adminFormCol.classList.remove('hidden');
+                if (rewardsCol) {
+                    rewardsCol.classList.remove('lg:col-span-12');
+                    rewardsCol.classList.add('lg:col-span-7');
+                }
+            } else {
+                if (adminFormCol) adminFormCol.classList.add('hidden');
+                if (rewardsCol) {
+                    rewardsCol.classList.remove('lg:col-span-7');
+                    rewardsCol.classList.add('lg:col-span-12');
+                }
+            }
+
+            if (!container) return;
+            
+            if (appState.rewards.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center text-slate-400 py-12 bg-white rounded-2xl border border-dashed border-slate-200">
+                        <i data-lucide="info" class="w-8 h-8 mx-auto text-slate-300 mb-2"></i>
+                        Belum ada hadiah tersedia saat ini.
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = appState.rewards.map((r) => {
+                const isUploaded = r.imgURL !== "";
+                const isSiswa = appState.role === 'siswa';
+                
+                // Peran Siswa memicu tombol 'Tukarkan'. Peran Admin memicu tombol 'Hapus'
+                const actionBtn = isSiswa 
+                    ? `<button onclick="redeemReward('${r.nama.replace(/'/g, "\\'")}', ${r.poin})" class="bg-brandGreen-500 hover:bg-brandGreen-600 text-white font-bold px-4 py-2 rounded-xl text-xs transition-all">Tukarkan</button>`
+                    : `<button onclick="hapusHadiah(${r.id})" class="bg-rose-50 text-rose-600 hover:bg-rose-100 font-bold px-4 py-2 rounded-xl text-xs transition-all flex items-center justify-center gap-1.5"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus</button>`;
+
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200/60 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col">
+                        <div class="h-40 bg-slate-100 flex items-center justify-center text-5xl relative overflow-hidden">
+                            ${isUploaded 
+                                ? `<img src="${r.imgURL}" class="w-full h-full object-cover">` 
+                                : `<span>${r.emoji || '🎁'}</span>`
+                            }
+                            <span class="absolute top-3 right-3 bg-brandGreen-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Tersedia</span>
+                        </div>
+                        <div class="p-5 flex-1 flex flex-col justify-between">
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-base leading-tight">${r.nama}</h4>
+                                <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">${r.deskripsi}</p>
+                            </div>
+                            <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between">
+                                <span class="font-black text-amber-500 text-sm">${r.poin} PTS</span>
+                                ${actionBtn}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Initialize App
+        window.onload = function() {
+            document.getElementById('editNama').value = appState.profil.nama;
+            document.getElementById('editKelas').value = appState.profil.kelas;
+            generateRandomTip();
+            updateUI();
+        }
+    </script>
+</body>
+</html>
